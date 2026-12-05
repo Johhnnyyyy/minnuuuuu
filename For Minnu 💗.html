@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>For Minnu 💗</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@0;1&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#5a2a4a;--glass:rgba(255,246,240,.55);--rose:#e8a0b4;--gold:#d9a38a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#5a2a4a}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:'Quicksand',sans-serif;color:var(--ink);background:#f6d6e4;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+section{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;pointer-events:none}
+.card{pointer-events:auto;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.7);border-radius:28px;padding:28px 26px;max-width:520px;box-shadow:0 20px 60px rgba(200,110,150,.25)}
+h1,h2{font-family:'Playfair Display',serif;font-weight:400;margin:0 0 12px;line-height:1.2}
+h1{font-size:clamp(34px,8vw,64px)}h2{font-size:clamp(26px,5.5vw,40px)}
+em{color:#b9567c}p{font-size:clamp(16px,3.6vw,19px);line-height:1.7;margin:8px 0}
+button{pointer-events:auto;font:inherit;cursor:pointer;border:0;border-radius:99px;padding:14px 30px;color:#fff;background:linear-gradient(135deg,#e88aa8,#c9a0dc);box-shadow:0 10px 30px rgba(220,120,160,.5);transition:transform .2s}
+button:active{transform:scale(.94)}
+#intro{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:24px;background:radial-gradient(circle at 50% 40%,#fff1ea,#f5c9dc 55%,#cdb4e6)}
+.hint{font-size:14px;opacity:.7;margin-top:14px}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.note{font-size:34px;background:rgba(255,255,255,.6);padding:14px 0;border-radius:18px;animation:fl 3s ease-in-out infinite}
+.note:nth-child(2n){animation-delay:-1s}.note:nth-child(3n){animation-delay:-2s}
+@keyframes fl{50%{transform:translateY(-8px) rotate(4deg)}}
+#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;z-index:5;max-width:88vw;background:rgba(255,248,244,.92);padding:16px 22px;border-radius:22px;text-align:center;transition:.4s;box-shadow:0 10px 40px rgba(200,100,140,.3);pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.gift{font-size:84px;cursor:pointer;pointer-events:auto;animation:fl 2s ease-in-out infinite;background:none;box-shadow:none;padding:0}
+.rv{opacity:0;transform:translateY(40px)}
+</style></head><body>
+<div id="intro"><h1>Hey Minnu,<br><em>this little world is just for you.</em></h1><button id="go">Step inside 💗</button><div class="hint">sound on, please 🎧</div></div>
+<canvas id="c"></canvas><div id="toast"></div>
+<main>
+<section><div class="card rv"><h2>Hi, beautiful.</h2><p>I know today isn’t the easy kind of day. So I built you a tiny universe where nothing is asked of you except to breathe, scroll, and smile.</p><p class="hint">keep scrolling ↓</p></div></section>
+<section><div class="card rv"><h2>Things I never say enough</h2><p>You are <em>so</em> strong, even when you’re tired and curled up under a blanket.</p><p>Your smile can fix my worst day. Today, I wish I could fix a little of yours.</p><p>You don’t have to be okay. You just have to be you. That’s already my favourite thing.</p></div></section>
+<section><div class="card rv" style="background:rgba(255,246,240,.4)"><h2>Your comfort corner</h2><p>Tap the cozy things floating around. 🫶</p></div></section>
+<section><div class="card rv"><h2>Little love notes</h2><p>Tap each one. Take your time.</p><div class="notes" id="notes"></div></div></section>
+<section><div class="card rv"><h2>A surprise, just for you</h2><button class="gift" id="gift">🎁</button><p id="gm" class="hint">tap the gift</p></div></section>
+<section><div class="card rv"><h2>Whatever the day,<br><em>you are loved.</em></h2><p>On the sunny days, the sleepy days, the “don’t talk to me” days, the hot-chocolate days. Every single one. I’m right here, always.</p><p style="font-family:'Playfair Display',serif;font-style:italic;font-size:26px;margin-top:18px">Yours, Bunny 💗</p></div></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),R=Math.random;
+let AC,on=false;
+function snd(f,d=.5,t='sine',v=.08){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
+const chime=()=>[784,988,1319].forEach((f,i)=>setTimeout(()=>snd(f,.8),i*90));
+function pad(){[261.6,329.6,392,523.3].forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.012;o.connect(g);g.connect(AC.destination);o.start()})}
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),3200)};
+
+const W=innerWidth,sc=new THREE.Scene();sc.background=new THREE.Color(0xf7cfe0);sc.fog=new THREE.Fog(0xf7cfe0,18,70);
+const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,200);
+const ren=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(innerWidth,innerHeight);
+sc.add(new THREE.HemisphereLight(0xfff0e8,0xc9a0dc,1));
+const pl=new THREE.PointLight(0xffb3c8,1.2,40);sc.add(pl);
+const rose=new THREE.MeshStandardMaterial({color:0xe8809e,roughness:.35,metalness:.2,emissive:0x802040,emissiveIntensity:.25});
+const Z=-110;
+// hearts
+const hs=new THREE.Shape();hs.moveTo(0,0);hs.bezierCurveTo(0,.8,-1,1.2,-1.4,.5);hs.bezierCurveTo(-1.9,-.3,-.8,-1.2,0,-1.8);hs.bezierCurveTo(.8,-1.2,1.9,-.3,1.4,.5);hs.bezierCurveTo(1,1.2,0,.8,0,0);
+const hg=new THREE.ExtrudeGeometry(hs,{depth:.5,bevelEnabled:true,bevelSize:.2,bevelThickness:.2,bevelSegments:3});
+const hearts=[];for(let i=0;i<60;i++){const m=new THREE.Mesh(hg,i%3?rose:new THREE.MeshStandardMaterial({color:0xd9a38a,metalness:.6,roughness:.3}));const s=.25+R()*.45;m.scale.setScalar(s);m.position.set((R()-.5)*30,(R()-.5)*16,R()*Z);m.userData={y:m.position.y,p:R()*6,s:.3+R()*.6};sc.add(m);hearts.push(m)}
+// stars
+const sp=new Float32Array(900*3);for(let i=0;i<900;i++){sp[i*3]=(R()-.5)*60;sp[i*3+1]=(R()-.5)*34;sp[i*3+2]=R()*Z-5}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+const stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.22,transparent:true,opacity:.9}));sc.add(stars);
+// clouds
+const cm=new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.8,roughness:1});const clouds=[];
+for(let i=0;i<16;i++){const g=new THREE.Group();for(let j=0;j<5;j++){const s=new THREE.Mesh(new THREE.SphereGeometry(1+R(),16,12),cm);s.position.set(j*1.4-3,R(),R());g.add(s)}g.position.set((R()-.5)*50,-6+R()*14,R()*Z);g.scale.setScalar(.8+R());sc.add(g);clouds.push(g)}
+// flowers
+const fcol=[0xff9ec0,0xc9a0dc,0xffd6a5,0xffffff];
+for(let i=0;i<45;i++){const g=new THREE.Group();const st=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.6),new THREE.MeshStandardMaterial({color:0x8fcf9a}));st.position.y=.8;g.add(st);const pm=new THREE.MeshStandardMaterial({color:fcol[i%4],roughness:.5});for(let k=0;k<6;k++){const p=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),pm);const a=k/6*6.283;p.position.set(Math.cos(a)*.38,1.65,Math.sin(a)*.38);p.scale.set(1,.5,1);g.add(p)}const c=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),new THREE.MeshStandardMaterial({color:0xffe08a}));c.position.y=1.7;g.add(c);g.position.set((R()-.5)*34,-8,R()*Z);g.userData.p=R()*6;sc.add(g)}
+// butterflies
+const bf=[];const bw=new THREE.PlaneGeometry(.6,.5);bw.translate(.3,0,0);
+for(let i=0;i<14;i++){const g=new THREE.Group(),mt=new THREE.MeshBasicMaterial({color:[0xff9ec0,0xc9a0dc,0xffd6a5][i%3],side:2,transparent:true,opacity:.9});const a=new THREE.Mesh(bw,mt),b=new THREE.Mesh(bw,mt);b.scale.x=-1;g.add(a,b);g.userData={a,b,x:(R()-.5)*20,z:-R()*100,p:R()*6};g.scale.setScalar(1.2);sc.add(g);bf.push(g)}
+// comfort zone objects (around z=-52)
+const cz=new THREE.Group();cz.position.z=-52;sc.add(cz);const picks=[];
+function mk(m,name,msg,x,y,z){m.position.set(x,y,z);m.userData={msg,by:y};cz.add(m);picks.push(m);return m}
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.6});
+const pillow=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),M(0xf4c6d8));pillow.scale.set(1.3,.6,1);mk(pillow,'',"A fluffy pillow for your tired head. Rest, love. 😴",-2.6,-.4,0);
+const mug=new THREE.Group();mug.add(new THREE.Mesh(new THREE.CylinderGeometry(.55,.45,.9,24),M(0xfff0e8)));const cof=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.05,24),M(0x6b3a2a));cof.position.y=.43;mug.add(cof);const hd=new THREE.Mesh(new THREE.TorusGeometry(.28,.07,8,16),M(0xfff0e8));hd.position.x=.62;mug.add(hd);mk(mug,'',"Hot chocolate, extra marshmallows. Warm hands, warm heart. ☕",0,.3,.5);
+const box=new THREE.Mesh(new THREE.BoxGeometry(1.2,.5,1.2),M(0xc9a0dc));const rb=new THREE.Mesh(new THREE.BoxGeometry(1.25,.52,.2),M(0xd9a38a));box.add(rb);mk(box,'',"Chocolates, because you deserve every single one. 🍫",2.6,-.3,0);
+const blanket=new THREE.Mesh(new THREE.PlaneGeometry(4,2.4,24,12),new THREE.MeshStandardMaterial({color:0xe8a0c0,side:2,roughness:.9}));blanket.rotation.x=-1.1;mk(blanket,'',"Your softest blanket, wrapped around you by me, in spirit. 🫂",-1.2,-2,-1.2);
+const fl=new THREE.Mesh(new THREE.IcosahedronGeometry(.6,1),M(0xff9ec0));mk(fl,'',"Flowers for the girl who is one. 🌷",1.5,1.8,-.5);
+// steam
+const steam=[];for(let i=0;i<12;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5}));s.userData.t=R();mug.add(s);steam.push(s)}
+// particles
+const pp=new Float32Array(300*3);for(let i=0;i<300;i++){pp[i*3]=(R()-.5)*30;pp[i*3+1]=(R()-.5)*18;pp[i*3+2]=R()*Z}
+const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+const parts=new THREE.Points(pg,new THREE.PointsMaterial({color:0xffd6e8,size:.12,transparent:true,opacity:.8}));sc.add(parts);
+
+// scroll
+let tp=0,cp=0;const upd=()=>{tp=scrollY/Math.max(1,document.body.scrollHeight-innerHeight)};addEventListener('scroll',upd);upd();
+let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+// picking
+const ray=new THREE.Raycaster(),v=new THREE.Vector2();
+addEventListener('pointerdown',e=>{if(!on||e.target.closest('button,.note'))return;v.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(v,cam);const h=ray.intersectObjects(picks,true)[0];if(!h)return;let o=h.object;while(!o.userData.msg)o=o.parent;chime();toast(o.userData.msg);gsap.fromTo(o.scale,{x:o.scale.x*1.4,y:o.scale.y*1.4,z:o.scale.z*1.4},{x:o.scale.x,y:o.scale.y,z:o.scale.z,duration:.8,ease:'elastic.out(1,.4)'});burst(e.clientX,e.clientY)});
+function burst(x,y){for(let i=0;i<8;i++){const d=document.createElement('div');d.textContent='💗';d.style.cssText=`position:fixed;left:${x}px;top:${y}px;z-index:6;pointer-events:none;font-size:20px`;document.body.appendChild(d);gsap.to(d,{x:(R()-.5)*160,y:-60-R()*120,opacity:0,duration:1.2,onComplete:()=>d.remove()})}}
+// notes
+const N=["You make ordinary days feel like magic ✨","I'm proud of you. Always.","Your laugh is my favourite sound 🎶","You're allowed to rest. Truly.","I'd pick you in every universe 🌌","Soft days are still beautiful days 🌸"];
+N.forEach((t,i)=>{const b=document.createElement('div');b.className='note';b.textContent=['💌','🌸','🦋','☁️','⭐','🧸'][i];b.onclick=()=>{b.textContent='💗';chime();toast(t);burst(innerWidth/2,innerHeight/2)};$('#notes').appendChild(b)});
+// gift
+$('#gift').onclick=function(){if(this.dataset.o)return;this.dataset.o=1;this.textContent='💝';chime();setTimeout(()=>snd(1568,1),300);gsap.fromTo(this,{scale:.6},{scale:1.2,duration:1,ease:'elastic.out(1,.3)'});for(let i=0;i<30;i++)setTimeout(()=>burst(innerWidth/2,innerHeight/2),i*60);$('#gm').innerHTML="<em>Dear Minnu,</em><br>This gift is a promise: whenever your day is heavy, I’ll bring the chocolates, the cuddles, and the silly jokes. Just say the word.<br>You are my favourite person.<br>Always, <b>Bunny</b> 💗";$('#gm').style.opacity=1;$('#gm').style.fontSize='17px'};
+// reveal
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&on){gsap.to(e.target,{opacity:1,y:0,duration:1.1,ease:'power3.out'});io.unobserve(e.target)}}),{threshold:.3});
+document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+$('#go').onclick=()=>{AC=new(window.AudioContext||window.webkitAudioContext)();pad();chime();on=true;gsap.to('#intro',{opacity:0,duration:1.4,onComplete:()=>$('#intro').remove()});gsap.from(cam.position,{z:12,duration:3,ease:'power2.out'});document.querySelectorAll('.rv').forEach(e=>{const r=e.getBoundingClientRect();if(r.top<innerHeight)gsap.to(e,{opacity:1,y:0,duration:1.2,delay:1})})};
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
+const clk=new THREE.Clock();
+function loop(){requestAnimationFrame(loop);const t=clk.getElapsedTime();cp+=(tp-cp)*.06;
+const z=-cp*98;cam.position.set(mx*2+Math.sin(t*.3)*.5,my*-1+Math.sin(t*.4)*.3,z+(cam.position.z>z+3&&!on?0:0));
+if(!gsap.isTweening(cam.position))cam.position.z=z;
+cam.lookAt(mx*3,my*-2,z-10);pl.position.set(cam.position.x,cam.position.y+2,z-4);
+hearts.forEach(h=>{const u=h.userData;h.position.y=u.y+Math.sin(t*u.s+u.p)*1;h.rotation.y=t*u.s;h.rotation.z=Math.sin(t+u.p)*.2});
+clouds.forEach((c,i)=>c.position.x+=Math.sin(t*.1+i)*.003);
+bf.forEach(b=>{const u=b.userData,f=Math.sin(t*14+u.p)*.9;u.a.rotation.y=f;u.b.rotation.y=-f;b.position.set(u.x+Math.sin(t*.5+u.p)*4,Math.sin(t*.8+u.p)*3,u.z+Math.cos(t*.4+u.p)*3);b.rotation.y=Math.sin(t*.5+u.p)})
+picks.forEach((p,i)=>{p.position.y=p.userData.by+Math.sin(t*1.2+i)*.25;p.rotation.y=Math.sin(t*.6+i)*.4});
+const bp=blanket.geometry.attributes.position;for(let i=0;i<bp.count;i++)bp.setZ(i,Math.sin(bp.getX(i)*1.5+t*1.5)*.12);bp.needsUpdate=true;
+steam.forEach(s=>{s.userData.t=(s.userData.t+.006)%1;const k=s.userData.t;s.position.set(Math.sin(k*8+s.id)*.15,.5+k*1.4,0);s.material.opacity=.5*(1-k)});
+stars.material.opacity=.6+Math.sin(t*3)*.3;parts.rotation.y=t*.01;
+ren.render(sc,cam)}
+loop();
+</script></body></html>
